@@ -44,10 +44,14 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
-          docker build --platform linux/amd64 --build-arg "VERSION=$TAG" \
+          # one linux/amd64 manifest, no attestation index: node-b1 mirrors it by digest (skopeo --preserve-digests)
+          docker buildx build --platform linux/amd64 --provenance=false --sbom=false --load --build-arg "VERSION=$TAG" \
+            --label "org.opencontainers.image.title=kamal-proxy" --label "org.opencontainers.image.version=$TAG" \
             --label "org.opencontainers.image.source=https://github.com/gxbvc/kamal-proxy" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGE:$TAG" .
           docker run --rm "$IMAGE:$TAG" kamal-proxy version
           docker push "$IMAGE:$TAG"
           docker logout ghcr.io
           echo "pushed $(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG")"
+          docker buildx imagetools inspect --raw "$IMAGE:$TAG" > "$RUNNER_TEMP/manifest.json"
+          python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print("mediaType", m.get("mediaType"))' "$RUNNER_TEMP/manifest.json"
