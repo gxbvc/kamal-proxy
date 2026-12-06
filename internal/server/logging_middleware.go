@@ -101,7 +101,7 @@ func (h *LoggingMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			slog.String("user_agent", r.Header.Get("User-Agent")),
 			slog.String("proto", r.Proto),
 			slog.String("scheme", scheme),
-			slog.String("query", r.URL.RawQuery),
+			// GXB (gxb-1): no "query" field. Query strings carry OAuth codes and state, so they are never logged.
 		}
 
 		attrs = append(attrs, h.retrieveCustomHeaders(loggingRequestContext.RequestHeaders, r.Header, "req")...)

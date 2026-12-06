@@ -32,7 +32,7 @@ func TestMiddleware_LoggingMiddleware(t *testing.T) {
 
 	middleware := WithLoggingMiddleware(logger, 80, 443, handler)
 
-	req := httptest.NewRequest("POST", "http://app.example.com/somepath?q=ok", bytes.NewReader([]byte("hello")))
+	req := httptest.NewRequest("POST", "http://app.example.com/somepath?code=GXBSECRETCODE&state=GXBSECRETSTATE", bytes.NewReader([]byte("hello")))
 	req.Header.Set("X-Request-ID", "request-id")
 	req.Header.Set("X-Forwarded-For", "192.168.1.1")
 	req.Header.Set("User-Agent", "Robot/1")
@@ -87,7 +87,15 @@ func TestMiddleware_LoggingMiddleware(t *testing.T) {
 	assert.Equal(t, "Robot/1", logline.UserAgent)
 	assert.Equal(t, "application/json", logline.ReqContentType)
 	assert.Equal(t, "text/html", logline.RespContentType)
-	assert.Equal(t, "q=ok", logline.Query)
+	assert.Equal(t, "", logline.Query)
+
+	// GXB (gxb-1): the log line has no query key, and no part of the query string anywhere.
+	var raw map[string]any
+	require.NoError(t, json.NewDecoder(strings.NewReader(out.String())).Decode(&raw))
+	_, hasQuery := raw["query"]
+	assert.False(t, hasQuery, "the log line must have no query key")
+	assert.NotContains(t, out.String(), "GXBSECRET")
+	assert.NotContains(t, out.String(), "code=")
 	assert.Equal(t, int64(5), logline.ReqContentLength)
 	assert.Equal(t, int64(8), logline.RespContentLength)
 	assert.Equal(t, "upstream:3000", logline.Target)
