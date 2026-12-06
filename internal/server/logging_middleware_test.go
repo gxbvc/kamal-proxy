@@ -30,7 +30,7 @@ func TestMiddleware_LoggingMiddleware(t *testing.T) {
 		fmt.Fprintln(w, "goodbye")
 	})
 
-	middleware := WithLoggingMiddleware(logger, 80, 443, handler)
+	middleware := WithLoggingMiddleware(logger, 80, 443, true, handler)
 
 	req := httptest.NewRequest("POST", "http://app.example.com/somepath?q=ok", bytes.NewReader([]byte("hello")))
 	req.Header.Set("X-Request-ID", "request-id")
@@ -104,7 +104,7 @@ func TestMiddleware_LoggingMiddlewareLogsClientIPHeaderAsRemoteAddr(t *testing.T
 	logger := slog.New(slog.NewJSONHandler(out, nil))
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})
 
-	middleware := WithLoggingMiddleware(logger, 80, 443, WithClientIPMiddleware("True-Client-IP", handler))
+	middleware := WithLoggingMiddleware(logger, 80, 443, true, WithClientIPMiddleware("True-Client-IP", handler))
 
 	req := httptest.NewRequest("GET", "http://app.example.com/", nil)
 	req.Header.Set("X-Forwarded-For", "10.10.10.10")
@@ -120,4 +120,26 @@ func TestMiddleware_LoggingMiddlewareLogsClientIPHeaderAsRemoteAddr(t *testing.T
 	require.NoError(t, err)
 
 	assert.Equal(t, "203.0.113.7", logline.RemoteAddr)
+}
+
+func TestMiddleware_LoggingMiddlewareWithoutQuery(t *testing.T) {
+	out := &strings.Builder{}
+	logger := slog.New(slog.NewJSONHandler(out, nil))
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	middleware := WithLoggingMiddleware(logger, 80, 443, false, handler)
+
+	req := httptest.NewRequest("GET", "http://app.example.com/callback?code=secret-code&state=secret-state", nil)
+	middleware.ServeHTTP(httptest.NewRecorder(), req)
+
+	var logline map[string]any
+	err := json.NewDecoder(strings.NewReader(out.String())).Decode(&logline)
+	require.NoError(t, err)
+
+	assert.Equal(t, "/callback", logline["path"])
+	assert.NotContains(t, logline, "query")
+	assert.NotContains(t, out.String(), "secret-code")
+	assert.NotContains(t, out.String(), "secret-state")
 }

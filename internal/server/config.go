@@ -19,6 +19,7 @@ type Config struct {
 	HttpsPort    int
 	MetricsPort  int
 	HTTP3Enabled bool
+	LogQuery     bool
 
 	ReadHeaderTimeout  time.Duration
 	IdleTimeout        time.Duration
