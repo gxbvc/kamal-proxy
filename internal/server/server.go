@@ -222,7 +222,7 @@ func (s *Server) buildHandler() http.Handler {
 	handler = s.router
 	handler, _ = WithErrorPageMiddleware(pages.DefaultErrorPages, true, handler)
 	handler = WithRequestBodyTimeoutMiddleware(s.config.RequestBodyTimeout, handler)
-	handler = WithLoggingMiddleware(slog.Default(), s.config.HttpPort, s.config.HttpsPort, handler)
+	handler = WithLoggingMiddleware(slog.Default(), s.config.HttpPort, s.config.HttpsPort, s.config.LogQuery, handler)
 	handler = WithRequestIDMiddleware(handler)
 	handler = WithRequestStartMiddleware(handler)
 
