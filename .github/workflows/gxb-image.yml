@@ -34,7 +34,8 @@ jobs:
         run: |
           go mod download
           go test ./...
-          go test ./internal/server -run 'TestMiddleware_LoggingMiddleware$' -count=1 -v | grep -q -- '--- PASS: TestMiddleware_LoggingMiddleware '
+          go test ./internal/server -run 'TestMiddleware_LoggingMiddleware$' -count=1 -v > "$RUNNER_TEMP/log-test.txt"
+          grep -q -- '--- PASS: TestMiddleware_LoggingMiddleware ' "$RUNNER_TEMP/log-test.txt"
 
       - name: Build and push linux/amd64
         env:
