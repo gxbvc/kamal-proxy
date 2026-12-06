@@ -51,7 +51,7 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGE:$TAG" .
           docker run --rm "$IMAGE:$TAG" kamal-proxy version
           docker push "$IMAGE:$TAG"
-          docker logout ghcr.io
           echo "pushed $(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG")"
           docker buildx imagetools inspect --raw "$IMAGE:$TAG" > "$RUNNER_TEMP/manifest.json"
           python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print("mediaType", m.get("mediaType"))' "$RUNNER_TEMP/manifest.json"
+          docker logout ghcr.io
