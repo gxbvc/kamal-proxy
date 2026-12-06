@@ -1,7 +1,7 @@
 # GXB build of kamal-proxy (gxbvc fork; lane 167, Dec 6). Upstream v0.10.2 with ONE change: the request log has no
 # "query" field (query strings carry OAuth codes and state). Branch gxb/v0.10.2 only. It runs the tests (the logging
 # test checks that the log line has no query key), then builds linux/amd64 and pushes
-# ghcr.io/gxbvc/kamal-proxy:v0.10.2-gxb1. node-b1 mirrors that image by digest into img-kamal-proxy (gxb-mirror-image).
+# ghcr.io/gxbvc/kamal-proxy-gxb:v0.10.2-gxb1 (its own package: ghcr.io/gxbvc/kamal-proxy is lane 114s mirror of upstream). node-b1 mirrors that image by digest into img-kamal-proxy (gxb-mirror-image).
 name: gxb-image
 
 permissions: {}
@@ -11,7 +11,7 @@ on:
     branches: ["gxb/v0.10.2"]
 
 env:
-  IMAGE: ghcr.io/gxbvc/kamal-proxy
+  IMAGE: ghcr.io/gxbvc/kamal-proxy-gxb
   TAG: v0.10.2-gxb1
 
 jobs:
