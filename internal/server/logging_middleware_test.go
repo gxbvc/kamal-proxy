@@ -89,15 +89,9 @@ func TestMiddleware_LoggingMiddleware(t *testing.T) {
 	assert.Equal(t, "Robot/1", logline.UserAgent)
 	assert.Equal(t, "application/json", logline.ReqContentType)
 	assert.Equal(t, "text/html", logline.RespContentType)
-	assert.Equal(t, "", logline.Query)
-
-	// GXB (gxb-1): the log line has no query key, and no part of the query string anywhere.
-	var raw map[string]any
-	require.NoError(t, json.NewDecoder(strings.NewReader(out.String())).Decode(&raw))
-	_, hasQuery := raw["query"]
-	assert.False(t, hasQuery, "the log line must have no query key")
+	// GXB (gxb-2): the names only, each value replaced by its length; no value anywhere in the output.
+	assert.Equal(t, "code=[redacted 13 chars]&state=[redacted 14 chars]", logline.Query)
 	assert.NotContains(t, out.String(), "GXBSECRET")
-	assert.NotContains(t, out.String(), "code=")
 	assert.Equal(t, int64(5), logline.ReqContentLength)
 	assert.Equal(t, int64(8), logline.RespContentLength)
 	assert.Equal(t, "upstream:3000", logline.Target)
