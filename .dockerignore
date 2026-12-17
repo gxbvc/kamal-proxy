@@ -3,3 +3,4 @@
 !/internal
 !go.*
 !Makefile
+!/vendor
