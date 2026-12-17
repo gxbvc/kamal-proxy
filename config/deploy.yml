@@ -13,4 +13,4 @@ builder:
   arch: amd64
   context: .
   args:
-    VERSION: v0.10.2-gxb2
+    VERSION: v0.10.2-gxb3
