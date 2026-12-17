@@ -1,7 +1,8 @@
-# GXB build of kamal-proxy (gxbvc fork; lane 167, Dec 6). Upstream v0.10.2 with ONE change: the request log has no
-# "query" field (query strings carry OAuth codes and state). Branch gxb/v0.10.2 only. It runs the tests (the logging
-# test checks that the log line has no query key), then builds linux/amd64 and pushes
-# ghcr.io/gxbvc/kamal-proxy-gxb:v0.10.2-gxb1 (its own package: ghcr.io/gxbvc/kamal-proxy is lane 114s mirror of upstream). node-b1 mirrors that image by digest into img-kamal-proxy (gxb-mirror-image).
+# GXB build of kamal-proxy (gxbvc fork; lane 167, Dec 6; gxb-2 Dec 17). Upstream v0.10.2 with ONE change: the request
+# log's "query" field holds the parameter names only, every value replaced by its length (query strings carry OAuth
+# codes, state and search words). Branch gxb/v0.10.2 only. It runs the tests (the redaction tests check that no value
+# reaches the log), then builds linux/amd64 and pushes
+# ghcr.io/gxbvc/kamal-proxy-gxb:v0.10.2-gxb2 (its own package: ghcr.io/gxbvc/kamal-proxy is lane 114s mirror of upstream). node-b1 mirrors that image by digest into img-kamal-proxy (gxb-mirror-image).
 name: gxb-image
 
 permissions: {}
@@ -12,7 +13,7 @@ on:
 
 env:
   IMAGE: ghcr.io/gxbvc/kamal-proxy-gxb
-  TAG: v0.10.2-gxb1
+  TAG: v0.10.2-gxb2
 
 jobs:
   image:
@@ -30,12 +31,14 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Test (all packages; the logging test checks there is no query key)
+      - name: Test (all packages; the redaction tests check that no query value reaches the log)
         run: |
           go mod download
           go test ./...
           go test ./internal/server -run 'TestMiddleware_LoggingMiddleware$' -count=1 -v > "$RUNNER_TEMP/log-test.txt"
           grep -q -- '--- PASS: TestMiddleware_LoggingMiddleware ' "$RUNNER_TEMP/log-test.txt"
+          go test ./internal/server -run 'TestRedactQuery|TestMiddleware_LoggingNeverHoldsAQueryValue|TestMiddleware_LoggingNoQueryNoField' -count=1 -v > "$RUNNER_TEMP/redact-test.txt"
+          test "$(grep -c -- '--- PASS: ' "$RUNNER_TEMP/redact-test.txt")" = 4
 
       - name: Build and push linux/amd64
         env:

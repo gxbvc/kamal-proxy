@@ -101,7 +101,11 @@ func (h *LoggingMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			slog.String("user_agent", r.Header.Get("User-Agent")),
 			slog.String("proto", r.Proto),
 			slog.String("scheme", scheme),
-			// GXB (gxb-1): no "query" field. Query strings carry OAuth codes and state, so they are never logged.
+			// GXB (gxb-2): "query" holds the parameter names only, every value replaced by its length (query_redact.go).
+			// Query strings carry OAuth codes, state and search words, so no value is ever logged.
+		}
+		if q := redactQuery(r.URL.RawQuery); q != "" {
+			attrs = append(attrs, slog.String("query", q))
 		}
 
 		attrs = append(attrs, h.retrieveCustomHeaders(loggingRequestContext.RequestHeaders, r.Header, "req")...)
