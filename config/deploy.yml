@@ -1,0 +1,16 @@
+# GXB (lane 167, Dec 17): read only by node-b1's "gxb-deploy image-push kamal-proxy SHA TAG" for the build settings.
+# kamal-proxy is not deployed as an app: hosts run it through "gxb-deploy proxy-reboot" (allowlist proxy_images).
+service: kamal-proxy
+image: img-kamal-proxy/kamal-proxy
+servers:
+  - image-push-only.invalid
+registry:
+  server: node-b1.tail478d01.ts.net
+  username: image-push-only
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+builder:
+  arch: amd64
+  context: .
+  args:
+    VERSION: v0.10.2-gxb2
