@@ -1,5 +1,15 @@
-*
-!/cmd
-!/internal
-!go.*
-!Makefile
+# GXB (lane 167, Dec 17): a deny list, because node-b1's gxb-deploy refuses "!" lines (the upstream file was an allow list).
+# The build needs cmd, internal, vendor, go.mod, go.sum and Makefile.
+/.git
+/.github
+/.gitignore
+/.golangci.yml
+/.dockerignore
+/CONTRIBUTING.md
+/MIT-LICENSE
+/README.md
+/Dockerfile
+/config
+/example
+/script
+/bin
