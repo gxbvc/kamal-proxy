@@ -20,6 +20,9 @@ COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /app/bin/kamal-proxy /usr/local/bin/
 COPY --from=build /app/go-test.txt /usr/local/share/kamal-proxy-gxb/go-test.txt
 
+# GXB gxb-4 (Dec 18): Kamal prunes old proxy containers by this label before `proxy reboot` (basecamp's image sets it)
+LABEL org.opencontainers.image.title=kamal-proxy
+
 EXPOSE 80 443
 
 RUN useradd kamal-proxy \
